@@ -5,6 +5,7 @@
 * https://observablehq.com/@asg017/scrape-json-html-zip-with-sqlite
 * https://til.simonwillison.net/sqlite/copy-tables-between-databases
 * https://github.com/rqlite/rqlite?tab=readme-ov-file
+* * https://kimsereylam.com/sqlite/2020/03/06/full-text-search-with-sqlite.html
 
 ## Harvesting
 * https://shot-scraper.datasette.io/en/stable/index.html
@@ -22,7 +23,6 @@
 
 
 ## Uncategorized
-* https://kimsereylam.com/sqlite/2020/03/06/full-text-search-with-sqlite.html
 * https://stackoverflow.com/questions/70847617/populate-virtual-sqlite-fts5-full-text-search-table-from-content-table
 * https://blog.ouseful.info/2022/04/06/compiling-full-text-search-fts5-into-sqlite-wasm-build/
 * https://phiresky.github.io/blog/2021/hosting-sqlite-databases-on-github-pages/
