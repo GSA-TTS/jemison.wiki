@@ -6,6 +6,8 @@
 * https://til.simonwillison.net/sqlite/copy-tables-between-databases
 * https://github.com/rqlite/rqlite?tab=readme-ov-file
 * https://phiresky.github.io/blog/2021/hosting-sqlite-databases-on-github-pages/
+* https://til.simonwillison.net/sqlite/database-file-size
+* https://til.simonwillison.net/sqlite/json-audit-log
 
 
 ### FTS
@@ -22,6 +24,27 @@
 * https://stackoverflow.com/questions/52803014/sqlite-with-real-full-text-search-and-spelling-mistakes-ftsspellfix-together
 * https://stackoverflow.com/questions/49779281/string-similarity-with-python-sqlite-levenshtein-distance-edit-distance
 * https://resources.gtaf.org/Technology/Sqlite-FTS-Aarabic-Tokeniser-e82e2f2d5db04f139e160e1ae4964638/
+* https://github.com/asg017/sqlite-html
+  * Extract HTML w/ CSS selectors (directly)
+  * Raises questions about where to store HTML... 
+
+#### FTS/vector embeddings
+* https://llm.datasette.io/en/stable/embeddings/index.html
+  * Some python tools from Datasette that are for extracting text embeddings.
+  * See also: https://til.simonwillison.net/sqlite/sqlite-vec
+* https://github.com/asg017/sqlite-vec
+  * https://alexgarcia.xyz/blog/2024/building-new-vector-search-sqlite/index.html
+  * https://www.nomic.ai/blog/posts/nomic-embed-matryoshka
+  *  This could serve as the starting point for "find pages similar to this on this domain." Or... any number of things. (How many "similar" pages are there on a .gov? Probably a lot.)
+  *  https://github.com/asg017/sqlite-ecosystem
+  *  https://github.com/asg017/sqlite-rembed
+    * Leverages language models to try and find related text in the DB
+    * Probably a safe(ish) use of LLMs, as it takes your text and tries to find related articles. No content is being *generated*, but instead we're doing a best-guess similarity to the text in the DB.
+    * https://github.com/asg017/sqlite-lembed?tab=readme-ov-file
+* https://github.com/ggerganov/llama.cpp
+* https://til.simonwillison.net/llms/openai-embeddings-related-content
+* 
+
 
 ## Harvesting
 * https://shot-scraper.datasette.io/en/stable/index.html
@@ -33,6 +56,8 @@
 
 ## Go
 * https://pkg.go.dev/github.com/anonimy/go-spell-checker
+* https://github.com/riyaz-ali/sqlite
+  * Build SQlite extensions in Go
 
 ## Random
 * https://xit.jotaen.net/
