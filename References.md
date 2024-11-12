@@ -50,7 +50,9 @@
     * https://github.com/asg017/sqlite-lembed?tab=readme-ov-file
 * https://github.com/ggerganov/llama.cpp
 * https://til.simonwillison.net/llms/openai-embeddings-related-content
-* 
+
+## S3
+* https://github.com/rhnvrm/simples3
 
 
 ## Harvesting
