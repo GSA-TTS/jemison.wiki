@@ -9,6 +9,9 @@
 * https://til.simonwillison.net/sqlite/database-file-size
 * https://til.simonwillison.net/sqlite/json-audit-log
 
+### Zstd
+* https://github.com/jtarchie/sqlitezstd
+* https://www.reddit.com/r/golang/comments/1beqri3/use_zstd_seekable_compressed_readonly_sqlite_db/
 
 ### FTS
 
