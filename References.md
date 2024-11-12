@@ -12,6 +12,10 @@
 ### Zstd
 * https://github.com/jtarchie/sqlitezstd
 * https://www.reddit.com/r/golang/comments/1beqri3/use_zstd_seekable_compressed_readonly_sqlite_db/
+* https://github.com/phiresky/sqlite-zstd?tab=readme-ov-file
+* https://phiresky.github.io/blog/2022/sqlite-zstd/
+* https://trunc.org/learning/compressing-sqlite-with-zfs
+
 
 ### FTS
 
