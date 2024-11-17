@@ -66,6 +66,7 @@ perhaps I can compile/load the extension in the app?
 ## Harvesting
 * https://shot-scraper.datasette.io/en/stable/index.html
   * This is a utility that can grab screencaps of web pages as well as run Javascript against a page in a virtual browser. That means we could extract content directly, or automate tests, or...
+* https://www.zenrows.com/blog/goquery
 
 ## Visualizing/searching
 * https://datasette.io/
