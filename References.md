@@ -51,6 +51,14 @@
 * https://github.com/ggerganov/llama.cpp
 * https://til.simonwillison.net/llms/openai-embeddings-related-content
 
+### loadable extensions
+
+It might be that more work can be done by SQLite for me. For example, I'm currently snowballing in the code.
+
+* https://github.com/abiliojr/fts5-snowball
+
+perhaps I can compile/load the extension in the app?
+
 ## S3
 * https://github.com/rhnvrm/simples3
 
