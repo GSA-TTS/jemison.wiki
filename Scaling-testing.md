@@ -3,7 +3,7 @@ I want to see how different numbers of workers impact performance.
 # Experiments
 
 1. en10,ex30,f100,p10,w10
-2. en50,ex50,f150,p50,w10
+2. en50,ex50,f150,p10,w50
 
 ## en10,ex30,f100,p10,w10 
 
