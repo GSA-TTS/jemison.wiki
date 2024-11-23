@@ -146,3 +146,10 @@ select extract(minute from (select maxf-minf from
 (select max(gb.last_fetched) as maxf, min(gb.last_fetched) as minf
 from guestbook gb) as duration)) minutes
 ```
+
+## Pooling notes...
+
+* https://medium.com/avitotech/how-to-work-with-postgres-in-go-bad2dabd13e4
+* https://medium.com/@neelkanthsingh.jr/understanding-database-connection-pools-and-the-pgx-library-in-go-3087f3c5a0c
+* https://koho.dev/understanding-go-and-databases-at-scale-connection-pooling-f301e56fa73
+
