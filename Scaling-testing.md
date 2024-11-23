@@ -1,5 +1,10 @@
 I want to see how different numbers of workers impact performance.
 
+# Experiments
+
+1. 10,30,100,10,10
+2. 50,50,100,50,10
+
 ## 100 `fetch` workers
 
 I set the config to
@@ -40,9 +45,11 @@ Walk experienced a number of failures -- not *many*, but *some*. This may have t
 I noted some domains in the VA space that had x509 cert problems; this would account for a crawl that yielded pages that would not fetch. So, some investigation is required. (And, those kinds of errors probably need to be logged in a way that we can use them to investigate, and then inform Federal partners.) 
 
 
-### SQL
+# SQL
 
-#### entree
+The following SQL was used for generating numbers in the analysis
+
+## entree
 ```
 select (select count(*) from river_job where kind='entree' and state='completed') /
 (select extract(minute from (
@@ -52,7 +59,7 @@ select (select count(*) from river_job where kind='entree' and state='completed'
 	(select count(*) from river_job where kind='entree' and state='completed') as entree_total
 ```
 
-#### fetch
+## fetch
 ```
 select (select count(*) from river_job where kind='fetch' and state='completed') /
 (select extract(minute from (
@@ -62,7 +69,7 @@ select (select count(*) from river_job where kind='fetch' and state='completed')
 	(select count(*) from river_job where kind='fetch' and state='completed') as fetch_total
 ```
 
-#### extract 
+## extract 
 ```
 select (select count(*) from river_job where kind='extract' and state='completed') /
 (select extract(minute from (
@@ -72,7 +79,7 @@ select (select count(*) from river_job where kind='extract' and state='completed
 	(select count(*) from river_job where kind='extract' and state='completed') as extract_total
 ```
 
-#### walk
+## walk
 ```
 select (select count(*) from river_job where kind='walk' and state='completed') /
 (select extract(minute from (
