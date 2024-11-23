@@ -22,12 +22,22 @@ which has 200 va.gov domains.
 
 The polite backoff was set to 2 seconds (meaning, I shouldn't hit any one subdomain more than once every two seconds).
 
-| measure | value | 
-| entree jobs per minute | 4941 |
+JPM = jobs per minute
+
+| measure | value |
+| --- | --- |
+| entree JPM | 4941 |
 | entree total jobs | 69174 |
-| fetch jobs per minute | 9680 |
-| total fetch jobs | 135531 |
-| 
+| fetch JPM | 9680 |
+| fetch total jobs | 135531 |
+| extract JPM | 700 |
+| extract total jobs | 9797 |
+| walk JPM | 692 | 
+| walk total jobs | 9689 |
+
+Walk experienced a number of failures -- not *many*, but *some*. This may have to do with a bug that was observed yesterday in the `goquery` parsing. There may be situations where a failed page fetch is creating an empty object in the S3 bucket (?), and then we fetch the empty object and try and parse it. (Or, something.) 
+
+I noted some domains in the VA space that had x509 cert problems; this would account for a crawl that yielded pages that would not fetch. So, some investigation is required. (And, those kinds of errors probably need to be logged in a way that we can use them to investigate, and then inform Federal partners.) 
 
 
 ### SQL
