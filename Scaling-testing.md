@@ -2,9 +2,9 @@ I want to see how different numbers of workers impact performance.
 
 # Experiments
 
-1. en10,ex30,f100,p10,w10 
-2. en50,ex50,f150,p10,w50
-3. multiple services
+1. [en10,ex30,f100,p10,w10](#experiment-1) 
+2. [en50,ex50,f150,p10,w50](#experiment-2)
+3. [multiple services](#multiple-services)
 
 Some suspicions...
 
@@ -119,6 +119,45 @@ The `entree` service should still be polite; we only fetch against a domain if 2
 At 6 minutes, the effective overall PPM was around 3200.
 
 At 12 minutes, it was 2300. I seriously suspect the queue thrashing is slowing things down, and also wonder if we're running out of "fresh" URLs (which makes the number look lower?).
+
+At approximately 22 minutes, stopped.
+
+|host|host|duration|count|ppm|
+|----|----|--------|-----|---|
+|www.va.gov|350|00:21:50.76345|6691|318|
+|news.va.gov|311|00:21:32.693246|4132|196|
+|www.cfm.va.gov|694|00:21:59.184202|2604|124|
+|va.ng.mil|1146|00:21:58.52216|2578|122|
+|www.hsrd.research.va.gov|481|00:21:51.007061|2528|120|
+|www.research.va.gov|1027|00:21:12.910271|1899|90|
+|department.va.gov|1257|00:22:02.370991|1550|70|
+|www.mirecc.va.gov|360|00:21:01.910669|1263|60|
+|www.cem.va.gov|385|00:22:14.338689|1150|52|
+|digital.va.gov|1167|00:22:18.169547|1016|46|
+|www.publichealth.va.gov|793|00:22:12.555373|1001|45|
+
+I have no idea how I'm calculating a PPM of... more than 30? on a given domain. This doesn't make sense. I'm supposed to be preventing a DDoS attack. This calculation (now that I look at it) makes me wonder how I ever have a PPM greater than 30 on a given domain?
+
+The overall PPM was 1666.
+
+
+| measure | value |
+|---|---|
+| guestbook pages | 36656 |
+| duration (minutes) | 22 |
+| overall PPM | 1666 |
+| entree JPM | 6219 |
+| entree total jobs | 136826 |
+| fetch JPM | 9903 |
+| fetch total jobs | 217869 |
+| extract JPM | 957 |
+| extract total jobs | 12444 |
+| walk JPM | 831 | 
+| walk total jobs | 18286 |
+
+`fetch` is operating near maximum throughput; doubling the number of `extract` and `walk` services roughly doubled the throughput of those services. This suggests that... hm. I wonder if just increasing the worker pool to 100 from 50 would double the throughput of `extract` and `walk`. The RAM usage will go up, for sure... `extract` loads things into RAM to do extraction. Multiple services might be "cheaper"?
+
+Anyway. I need to look at queue thrashing. And, I might want to clear the queue periodically. `completed` jobs don't need to be kept around. 
 
 ## suspicions
 
