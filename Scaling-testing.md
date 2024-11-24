@@ -2,10 +2,10 @@ I want to see how different numbers of workers impact performance.
 
 # Experiments
 
-1. en10,ex30,f100,p10,w10
-2. en50,ex50,f150,p10,w50
+1. [en10,ex30,f100,p10,w10](#experiment-1)
+2. [en50,ex50,f150,p10,w50](#experiment-2
 
-## en10,ex30,f100,p10,w10 
+## experiment 1 
 
 I set the config to
 
@@ -52,6 +52,50 @@ I saw a total PPM of 1832. I calculate this by:
 Walk experienced a number of failures -- not *many*, but *some*. This may have to do with a bug that was observed yesterday in the `goquery` parsing. There may be situations where a failed page fetch is creating an empty object in the S3 bucket (?), and then we fetch the empty object and try and parse it. (Or, something.) 
 
 I noted some domains in the VA space that had x509 cert problems; this would account for a crawl that yielded pages that would not fetch. So, some investigation is required. (And, those kinds of errors probably need to be logged in a way that we can use them to investigate, and then inform Federal partners.) 
+
+## experiment 2
+
+The point of the second experiment was to run the same domains with more workers. I had to add a `pgxpool` to `entree`, as the increase in workers exposed a concurrency issue in `EvaluateEntree`. So, these are not the same code.
+
+| service | workers | 
+| --- | --- | 
+| entree | 50 |
+| extract | 50 |
+| fetch | 150 |
+| pack | 10 |
+| walk | 50 |
+
+I am still suspicious of what happens if we have too many packers. So, for now, I'm keeping that number low. I am further suspicious that things ran longer? (I can't remember if I stopped the previous experiment.) This was stopped after 30m, roughly.
+
+
+| measure | value |
+| --- | --- |
+| guestbook pages | 32675 |
+| duration (minutes) | 29 |
+| overall PPM | 1126 |
+| entree JPM | 3472 |
+| entree total jobs | 100713 |
+| fetch JPM | 7746 |
+| fetch total jobs | 224641 |
+| extract JPM | 518 |
+| extract total jobs | 9339 |
+| walk JPM | 479 | 
+| walk total jobs | 13899 |
+
+So, the PPM was lower, but... the runtime was longer. The PPM is a measure of total guestbook entries over the duration from last to first. As things slow down, the apparent rate will slow down. (That is, if we find ourselves walking a lot of `HEAD` requests, and doing fewer `GET` requests, we will do a smaller number of inserts, and the density will go down. Anyway.)
+
+Without some repeatability, I'm not sure I can get a good measure. I'll use a smaller set of sites, and see if I can get a repeatable number.
+
+|host|host|duration|count|ppm|
+|----|----|--------|-----|---|
+|www.va.gov|350|00:29:07.63452|5634|194|
+|news.va.gov|311|00:28:59.413167|3615|129|
+|www.cfm.va.gov|694|00:28:53.334614|2498|89|
+|www.hsrd.research.va.gov|481|00:29:12.130379|2315|79|
+|www.research.va.gov|1027|00:28:02.625225|1871|66|
+|department.va.gov|1257|00:28:57.112199|1848|66|
+
+
 
 
 # SQL
