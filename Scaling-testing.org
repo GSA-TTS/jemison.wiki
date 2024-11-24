@@ -13,7 +13,7 @@ Some suspicions...
 I set the config to
 
 | service | workers | 
-| --- | --- | 
+|---|---| 
 | entree | 10 |
 | extract | 30 |
 | fetch | 100 |
@@ -33,7 +33,7 @@ The polite backoff was set to 2 seconds (meaning, I shouldn't hit any one subdom
 JPM = jobs per minute
 
 | measure | value |
-| --- | --- |
+|---|---|
 | guestbook pages | 25650 |
 | duration (minutes) | 14 |
 | overall PPM | 1832 |
@@ -61,7 +61,7 @@ I noted some domains in the VA space that had x509 cert problems; this would acc
 The point of the second experiment was to run the same domains with more workers. I had to add a `pgxpool` to `entree`, as the increase in workers exposed a concurrency issue in `EvaluateEntree`. So, these are not the same code.
 
 | service | workers | 
-| --- | --- | 
+|---|---| 
 | entree | 50 |
 | extract | 50 |
 | fetch | 150 |
@@ -72,7 +72,7 @@ I am still suspicious of what happens if we have too many packers. So, for now, 
 
 
 | measure | value |
-| --- | --- |
+|---|---|
 | guestbook pages | 32675 |
 | duration (minutes) | 29 |
 | overall PPM | 1126 |
