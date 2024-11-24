@@ -2,11 +2,11 @@ I want to see how different numbers of workers impact performance.
 
 # Experiments
 
-1. [en10,ex30,f100,p10,w10](#experiment-1)
-2. [en50,ex50,f150,p10,w50](#experiment-2)
-3. [multiple services](#experiment-3)
+1. en10,ex30,f100,p10,w10 
+2. en50,ex50,f150,p10,w50
+3. multiple services
 
-Some [suspicions](#suspicions)...
+Some suspicions...
 
 ## experiment 1 
 
