@@ -137,7 +137,8 @@ Parallel work at scale is hard. I need better visibility into what is going on i
 The following SQL was used for generating numbers in the analysis
 
 ## entree
-```
+
+```sql
 select (select count(*) from river_job where kind='entree' and state='completed') /
 (select extract(minute from (
 	select maxf-minf from
@@ -147,7 +148,8 @@ select (select count(*) from river_job where kind='entree' and state='completed'
 ```
 
 ## fetch
-```
+
+```sql
 select (select count(*) from river_job where kind='fetch' and state='completed') /
 (select extract(minute from (
 	select maxf-minf from
@@ -157,7 +159,8 @@ select (select count(*) from river_job where kind='fetch' and state='completed')
 ```
 
 ## extract 
-```
+
+```sql
 select (select count(*) from river_job where kind='extract' and state='completed') /
 (select extract(minute from (
 	select maxf-minf from
@@ -167,7 +170,8 @@ select (select count(*) from river_job where kind='extract' and state='completed
 ```
 
 ## walk
-```
+
+```sql
 select (select count(*) from river_job where kind='walk' and state='completed') /
 (select extract(minute from (
 	select maxf-minf from
@@ -180,7 +184,7 @@ select (select count(*) from river_job where kind='walk' and state='completed') 
 
 The SQL to get a PPM per domain:
 
-```
+```sql
 select 
 	hname.host, gb.host, max(gb.last_fetched)-min(gb.last_fetched) as duration,
 	count(gb.path) as count, 
