@@ -3,7 +3,10 @@ I want to see how different numbers of workers impact performance.
 # Experiments
 
 1. [en10,ex30,f100,p10,w10](#experiment-1)
-2. [en50,ex50,f150,p10,w50](#experiment-2
+2. [en50,ex50,f150,p10,w50](#experiment-2)
+3. [multiple services](#experiment-3)
+
+Some [suspicions](#suspicions)...
 
 ## experiment 1 
 
@@ -95,6 +98,37 @@ Without some repeatability, I'm not sure I can get a good measure. I'll use a sm
 |www.research.va.gov|1027|00:28:02.625225|1871|66|
 |department.va.gov|1257|00:28:57.112199|1848|66|
 
+## multiple services
+
+In this experiment, I added a `multi.yaml` Docker config.
+
+https://medium.com/@vinodkrane/microservices-scaling-and-load-balancing-using-docker-compose-78bf8dc04da9
+
+I then spawned the stack with this configuration:
+
+```
+docker compose -f multi.yaml up \
+  --scale entree=2 \
+  --scale fetch=2 \
+  --scale extract=2 \
+  --scale walk=2
+```
+
+The `entree` service should still be polite; we only fetch against a domain if 2 seconds have passed. So, the fetch rate should not increase (per se). However, our total processing capability *should* go up.
+
+At 6 minutes, the effective overall PPM was around 3200.
+
+At 12 minutes, it was 2300. I seriously suspect the queue thrashing is slowing things down, and also wonder if we're running out of "fresh" URLs (which makes the number look lower?).
+
+## suspicions
+
+I have a few different suspicions/thoughts.
+
+If `entree` has 50 workers, the largest number of domains that will pass through the front door close to the 2s deadline will be... roughly 50. And, it might be worse than that, because we're thrashing the queue. (In other words, we're waiting for things to come around on a very noisy queue.) It could be at the host level (which is only thousands of domains, at worst tens-of-thousands) the 2s timeout should be determined by an in-memory map, as opposed to going out to the `hosts` table, and... perhaps the worker should just *wait* until it is time to fetch. This way, an `entree` service can hold (say) 200,  400 domains at once, and potentially be sleeping for fractions of a second on each. This feels like a better way than requeueing jobs, and waiting for them to come back around.
+
+I wonder/must be (?) hitting domains faster. I think. I am not certain that I'm being polite at this point. Although... if the entree services are doing their job?... then, it should still be the case that a given domain is getting hit once every 2s, and therefore, the pair are doing *more* work, but not necessarily to a single domain?
+
+Parallel work at scale is hard. I need better visibility into what is going on in the aggregate (e.g. how do I know that a given domain is being treated nicely?) in order to be confident if we want to scale up like this.
 
 
 
