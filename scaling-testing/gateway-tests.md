@@ -363,3 +363,37 @@ In truth, I wonder if this would be simpler if I just had more workers, and I wa
 
 But, I'll allow this experiment to play out while I'm building some graphs of experiment 6.
 
+... hours later...
+
+Late in the run, this is what the queues looked like, focusing in only on `available`:
+
+```
+  queue  |   state   | count
+---------+-----------+-------
+ fetch   | available |    11
+ fetch-0 | available |    78
+ fetch-1 | available |   149
+ fetch-2 | available |   491
+ fetch-4 | available |    99
+ fetch-5 | available |    62
+ fetch-6 | available |    94
+ fetch-7 | available |   264
+ fetch-8 | available | 10755
+ fetch-9 | available |    20
+```
+
+And, there's two domains cycling: `nlm.nih.gov` and `cancer.gov`. They tick by one per second, alternating.
+
+So, the rest ran. Which is good... if there were more domains queued, they, too would run. However, this looks weird... there are 10 workers in each of those queue pools, and they're just shuffling jobs between each-other.
+
+I'm going to pull the guestbook at this point and run some analysis, even though there are 10K pages left to fetch, I suspect.
+
+### experiment 7 analysis
+
+Here is the Experiment 6/Run-01 plot:
+
+![fetches_by_domain](https://github.com/user-attachments/assets/8908d127-669d-490c-a23b-fb18e09bf1a1)
+
+And Experiment 7/Run-02:
+
+![fetches_by_domain_run_02](https://github.com/user-attachments/assets/7db58c04-b266-4edd-8244-b32dd7150b5c)
