@@ -276,3 +276,74 @@ So. This is why some smaller domains, in the face of a larger domain (or a more 
 Before I think about "fixes," I want to see some graphs. This is working, and doing "the right thing," but the model could, I think, have faster throughput.
 
 I want to see some graphs.
+
+## experiment 7
+
+I could have made some graphs.
+
+I modified `fetch`.
+
+Now, it does this:
+
+1. It spawns 10 `fetch` workers
+2. It spawns 10 `fetch-0` workers
+3. It spawns 10 `fetch-1` workers...
+4. ...
+5. It spawns 10 `fetch-9` workers
+
+(in other words, it does workers x workers)
+
+Now, whenever a domain isn't available, I throw it at another queue. Now, I'm not sleeping (I should be), so this will maximally thrash the queue(s). But, I want to see what happens.
+
+The watcher shows this:
+
+  queue  |   state   | count
+---------+-----------+------
+ entree  | completed |  1519
+ entree  | running   |     6
+ extract | running   |     1
+ extract | available |     1
+ extract | completed |   166
+ fetch   | available | 14001
+ fetch   | running   |    10
+ fetch   | completed |   313
+ fetch-0 | available |   298
+ fetch-0 | running   |     2
+ fetch-0 | completed |   229
+ fetch-1 | available |   554
+ fetch-1 | completed |   219
+ fetch-2 | available |   527
+ fetch-2 | completed |   237
+ fetch-2 | running   |     8
+ fetch-3 | available |   265
+ fetch-3 | completed |   233
+ fetch-3 | running   |    19
+ fetch-4 | completed |   218
+ fetch-4 | running   |    10
+ fetch-4 | available |   384
+ fetch-5 | completed |   215
+ fetch-5 | available |   338
+ fetch-5 | running   |     8
+ fetch-6 | available |   425
+ fetch-6 | running   |     3
+ fetch-6 | completed |   226
+ fetch-7 | completed |   161
+ fetch-7 | available |    37
+ fetch-7 | running   |     7
+ fetch-8 | running   |     9
+ fetch-8 | completed |   239
+ fetch-8 | available |  1289
+ fetch-9 | completed |   255
+ fetch-9 | running   |     2
+ fetch-9 | available |   332
+ pack    | available |     1
+ pack    | completed |   211
+ walk    | retryable |     1
+ walk    | running   |     1
+ walk    | completed |   166
+
+Now, I have *a lot of fetchers*. And, because they're all playing off the same "when did we last see this domain" structure, they're all being polite. But, each different queue will be picked up by a different set of workers, meaning that I should see better throughput than a single set of workers, sleeping, on a single set of URLs.
+
+In truth, I wonder if this would be simpler if I just had more workers, and I was more willing to thrash the queue. That is, 1000 workers who are more willing to thrash the queue would probably be faster than 10 pools of 10.
+
+But, I'll allow this experiment to play out while I'm building some graphs of experiment 6.
