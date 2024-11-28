@@ -277,6 +277,19 @@ Before I think about "fixes," I want to see some graphs. This is working, and do
 
 I want to see some graphs.
 
+![fetches_by_domain](https://github.com/user-attachments/assets/8908d127-669d-490c-a23b-fb18e09bf1a1)
+
+This is one way of visualizing what happened. Each dot is a fetch.
+
+The `y` axis is the host, and the `x` axis is the time that the fetch happened. The left-most is the "first" fetch, and the right-most is the "last" fetch. The timing is less important than the relative nature. Looking a `ncats.nih.gov`, we can see how the fetches get spread out over time. This is because the queue is being thrashed by other domains, and the pages aren't coming around. So, the PPM value for `ncats` is 2, but that is because `nlm` is thrashing through the `fetch` queue constantly. (As are some other domains.) So while `nlm` has a PPM of 25, other domains are actually being starved.
+
+The ideal fix is to have one queue per domain (and, a few workers per queue). Then, we can come close/hit the theoretical 30PPM limit per domain.
+
+I'm attempting a pool-of-pools approach, where there are 10 `fetch` queues, and they are round-robin'd. This should see a speedup, because each pool of 10 workers is assigned to a smaller set of values to fetch (and, we bounce them around the queues). This might mean that the overall throughput per-domain is higher.
+
+The current approach---one queue with all the domains on it---could go faster if I 1) have a large number of workers, and 2) I thrash the queue. This means that if we see 100 `nlm` jobs that have arrived *too soon*, they get thrown to the back of the queue, and we more quickly process other domains. It feels like a bad solution, but we'll see. Experiment #7 will demonstrate the round-robin queues.
+
+
 ## experiment 7
 
 I could have made some graphs.
@@ -349,3 +362,4 @@ Now, I have *a lot of fetchers*. And, because they're all playing off the same "
 In truth, I wonder if this would be simpler if I just had more workers, and I was more willing to thrash the queue. That is, 1000 workers who are more willing to thrash the queue would probably be faster than 10 pools of 10.
 
 But, I'll allow this experiment to play out while I'm building some graphs of experiment 6.
+
