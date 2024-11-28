@@ -59,6 +59,11 @@ I saw high throughput to start, and am now down to a single URL, which is closin
 These numbers were when there were 3K fetch actions left from the NIH run. So, this is 99% of the NIH dataset.
 
 ```
+for d in sqlite zstd ; do pushd $d ; stat -c "%n,%s" -- * | column -t -s, ; popd ; done
+```
+
+
+```
 ncats.nih.gov.sqlite      75907072
 nida.nih.gov.sqlite       296427520
 search.gov.sqlite         6754304
