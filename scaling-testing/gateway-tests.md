@@ -54,7 +54,7 @@ I saw high throughput to start, and am now down to a single URL, which is closin
 2. `pack` at intervals. At this point, I'd like the last domain to have packed every... 10000 pages, or every `n` minutes, or something. This way, we are providing incremental results, since we'll be crawling lots of things all the time.
 3. I'm wiping `completed` every three minutes. This is a bit aggressive. But, `completed` ends up filling the queue database, and having millions of rows in that DB by the end of the day is unnecessary. 
 
-## experiment 6
+### filesizes
 
 These numbers were when there were 3K fetch actions left from the NIH run. So, this is 99% of the NIH dataset.
 
