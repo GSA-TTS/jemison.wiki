@@ -152,3 +152,46 @@ This is an experiment "to do."
 ### performance
 
 I want to write some Python in a notebook to analyze the guestbook database. I'll first see if I can export that DB to SQLite for analysis. Or, CSV. `sling` will be useful here.
+
+To start:
+
+```
+sling run --src-conn WORKDB --src-stream 'public.hosts' --tgt-object 'file://hosts.json'
+```
+
+and 
+
+```
+sling run --src-conn WORKDB --src-stream 'public.guestbook' --tgt-object 'file://guestbook.json'
+```
+
+created data to work with. (The connections had to be setup.)
+
+|    | host              |   count |
+|---:|:------------------|--------:|
+| 17 | public.csr.nih.go |       1 |
+| 16 | www.cit.nih.gov   |      42 |
+|  1 | www.nia.nih.gov   |     162 |
+| 14 | www.ninds.nih.gov |     184 |
+|  8 | www.niaid.nih.gov |     229 |
+|  4 | www.ninr.nih.gov  |     450 |
+| 18 | ncats.nih.gov     |     909 |
+| 19 | www.nidcr.nih.gov |    1092 |
+| 22 | www.nibib.nih.gov |    1219 |
+|  2 | www.nigms.nih.gov |    1555 |
+| 23 | www.cc.nih.gov    |    2040 |
+| 15 | www.niaaa.nih.gov |    2176 |
+| 24 | www.nccih.nih.gov |    2295 |
+| 21 | www.niams.nih.gov |    2296 |
+|  6 | www.fic.nih.gov   |    2518 |
+|  7 | www.nei.nih.gov   |    2633 |
+| 11 | nida.nih.gov      |    2974 |
+| 13 | www.nimhd.nih.gov |    3833 |
+|  3 | www.nimh.nih.gov  |    5410 |
+| 10 | www.niddk.nih.gov |    6374 |
+| 20 | www.nhlbi.nih.gov |    7197 |
+|  9 | www.nichd.nih.gov |    7238 |
+| 12 | www.niehs.nih.gov |    7497 |
+|  0 | www.genome.gov    |    7675 |
+| 25 | www.cancer.gov    |   10375 |
+|  5 | www.nlm.nih.gov   |   36171 |
