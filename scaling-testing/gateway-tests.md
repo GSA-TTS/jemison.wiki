@@ -297,6 +297,7 @@ Now, whenever a domain isn't available, I throw it at another queue. Now, I'm no
 
 The watcher shows this:
 
+```
   queue  |   state   | count
 ---------+-----------+------
  entree  | completed |  1519
@@ -341,6 +342,7 @@ The watcher shows this:
  walk    | retryable |     1
  walk    | running   |     1
  walk    | completed |   166
+```
 
 Now, I have *a lot of fetchers*. And, because they're all playing off the same "when did we last see this domain" structure, they're all being polite. But, each different queue will be picked up by a different set of workers, meaning that I should see better throughput than a single set of workers, sleeping, on a single set of URLs.
 
