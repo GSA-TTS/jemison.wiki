@@ -195,3 +195,84 @@ created data to work with. (The connections had to be setup.)
 |  0 | www.genome.gov    |    7675 |
 | 25 | www.cancer.gov    |   10375 |
 |  5 | www.nlm.nih.gov   |   36171 |
+
+Now, I asked and answered these questions...
+
+Q: How long did all of these fetches take?
+
+A: One answer is from the first "last_fetched" until the last "last_fetched"
+
+Q: Is that an accurate measure?
+
+A: Yes, and no. No, because it asks what the largest domain is, and how long that took. That is, a large domain can only fetch one page per 2s, so that means the total duration is that of nlm.nih.gov.
+
+Q: What is a more accurate measure?
+
+A: What is the first and last fetch for each domain?
+
+Q: Is that more accurate?
+
+A: ... yes? It measures how long things take to get through the queue as well. So, it is *authentic*.
+
+|    | host              |   seconds |   pages |       ppm |
+|---:|:------------------|----------:|--------:|----------:|
+| 18 | ncats.nih.gov     |     25761 |     909 |  2.11715  |
+| 11 | nida.nih.gov      |     39405 |    2974 |  4.52836  |
+| 25 | www.cancer.gov    |     46067 |   10375 | 13.5129   |
+| 23 | www.cc.nih.gov    |     44972 |    2040 |  2.72169  |
+| 16 | www.cit.nih.gov   |      1830 |      42 |  1.37705  |
+|  6 | www.fic.nih.gov   |     26478 |    2518 |  5.70587  |
+|  0 | www.genome.gov    |     58988 |    7675 |  7.80667  |
+| 24 | www.nccih.nih.gov |     36567 |    2295 |  3.76569  |
+|  7 | www.nei.nih.gov   |     36993 |    2633 |  4.27054  |
+| 20 | www.nhlbi.nih.gov |     66826 |    7197 |  6.46186  |
+|  1 | www.nia.nih.gov   |     74162 |     162 |  0.131064 |
+| 15 | www.niaaa.nih.gov |     37522 |    2176 |  3.47956  |
+|  8 | www.niaid.nih.gov |     40060 |     229 |  0.342986 |
+| 21 | www.niams.nih.gov |     46591 |    2296 |  2.95679  |
+| 22 | www.nibib.nih.gov |     19958 |    1219 |  3.6647   |
+|  9 | www.nichd.nih.gov |     48998 |    7238 |  8.86322  |
+| 19 | www.nidcr.nih.gov |     66145 |    1092 |  0.990551 |
+| 10 | www.niddk.nih.gov |     51985 |    6374 |  7.35674  |
+| 12 | www.niehs.nih.gov |     34842 |    7497 | 12.9103   |
+|  2 | www.nigms.nih.gov |     24848 |    1555 |  3.75483  |
+|  3 | www.nimh.nih.gov  |     74370 |    5410 |  4.36466  |
+| 13 | www.nimhd.nih.gov |     50098 |    3833 |  4.5906   |
+| 14 | www.ninds.nih.gov |     78265 |     184 |  0.141059 |
+|  4 | www.ninr.nih.gov  |     28805 |     450 |  0.937337 |
+|  5 | www.nlm.nih.gov   |     83849 |   36171 | 25.883    |
+
+Now, this is a measure of "pages per minute per host."
+
+Some of these are nearing optimal. For example, nlm.nih.gov is 25.8 ppm. The theoretical max is 30ppm, because I fetch once every two seconds.
+
+However, for others, it is around 3ppm.
+
+*This seems abysmal*.
+
+**But**.
+
+All of these are in one queue. 
+
+The logic is as follows:
+
+1. `walk` finds a URL.
+2. It passes the URL to `entree`.
+3. `entree` checks the guestbook.
+  1. If it has been recently updated, we skip. (There's a bit more here, but this is good enough for getting on with.)
+  2. If it hasn't, we continue.
+4. `entree` enqueues the URL for `fetch`
+5. `fetch` grabs a URL from the queue
+6. `fetch` asks if the host has been hit less than 2s ago (against a local/in-memory dictionary)
+  1. If the host has been hit, that worker *sleeps* until it is time to fetch the content
+  2. If not, we continue immediately
+7. We grab the content (if it is an allowed MIME type, etc.)
+8. `fetch` updates the Guestbook and enqueues `walk` and `extract` jobs for this page
+
+The likely slowdown here is that we are inserting *a lot* of jobs into the `fetch` queue for all of those domains. And, because workers are sleeping, that means that the 100 workers I was using might all be sleeping on a domain.
+
+So. This is why some smaller domains, in the face of a larger domain (or a more link-rich domain) will be "starved" in this model.
+
+Before I think about "fixes," I want to see some graphs. This is working, and doing "the right thing," but the model could, I think, have faster throughput.
+
+I want to see some graphs.
