@@ -53,3 +53,97 @@ I saw high throughput to start, and am now down to a single URL, which is closin
 1. Create an error log for diagnostics/partner reporting.
 2. `pack` at intervals. At this point, I'd like the last domain to have packed every... 10000 pages, or every `n` minutes, or something. This way, we are providing incremental results, since we'll be crawling lots of things all the time.
 3. I'm wiping `completed` every three minutes. This is a bit aggressive. But, `completed` ends up filling the queue database, and having millions of rows in that DB by the end of the day is unnecessary. 
+
+## experiment 6
+
+These numbers were when there were 3K fetch actions left from the NIH run. So, this is 99% of the NIH dataset.
+
+```
+ncats.nih.gov.sqlite      75907072
+nida.nih.gov.sqlite       296427520
+search.gov.sqlite         6754304
+www.cancer.gov.sqlite     751804416
+www.cc.nih.gov.sqlite     261128192
+www.cit.nih.gov.sqlite    2113536
+www.fac.gov.sqlite        1511424
+www.fic.nih.gov.sqlite    368394240
+www.genome.gov.sqlite     371859456
+www.nccih.nih.gov.sqlite  633974784
+www.nei.nih.gov.sqlite    103837696
+www.nhlbi.nih.gov.sqlite  390328320
+www.niaaa.nih.gov.sqlite  161193984
+www.niaid.nih.gov.sqlite  106496
+www.niams.nih.gov.sqlite  196116480
+www.nia.nih.gov.sqlite    114688
+www.nibib.nih.gov.sqlite  92028928
+www.nichd.nih.gov.sqlite  4045082624
+www.nidcr.nih.gov.sqlite  68005888
+www.niddk.nih.gov.sqlite  172163072
+www.niehs.nih.gov.sqlite  3007397888
+www.nigms.nih.gov.sqlite  259956736
+www.nimhd.nih.gov.sqlite  112951296
+www.nimh.nih.gov.sqlite   706301952
+www.ninds.nih.gov.sqlite  106496
+www.ninr.nih.gov.sqlite   19484672
+www.nlm.nih.gov.sqlite    151867392
+```
+
+and
+
+```
+ncats.nih.gov.sqlite.zstd      7666732
+nida.nih.gov.sqlite.zstd       34773743
+search.gov.sqlite.zstd         1123866
+www.cancer.gov.sqlite.zstd     107231310
+www.cc.nih.gov.sqlite.zstd     16772282
+www.cit.nih.gov.sqlite.zstd    163872
+www.fac.gov.sqlite.zstd        267103
+www.fic.nih.gov.sqlite.zstd    28904089
+www.genome.gov.sqlite.zstd     40279650
+www.nccih.nih.gov.sqlite.zstd  41647877
+www.nei.nih.gov.sqlite.zstd    15527666
+www.nhlbi.nih.gov.sqlite.zstd  43916005
+www.niaaa.nih.gov.sqlite.zstd  23605389
+www.niaid.nih.gov.sqlite.zstd  11797
+www.niams.nih.gov.sqlite.zstd  22963428
+www.nia.nih.gov.sqlite.zstd    8384
+www.nibib.nih.gov.sqlite.zstd  12554245
+www.nichd.nih.gov.sqlite.zstd  1111609743
+www.nidcr.nih.gov.sqlite.zstd  8830463
+www.niddk.nih.gov.sqlite.zstd  29633034
+www.niehs.nih.gov.sqlite.zstd  225221029
+www.nigms.nih.gov.sqlite.zstd  21056165
+www.nimhd.nih.gov.sqlite.zstd  10288537
+www.nimh.nih.gov.sqlite.zstd   86354587
+www.ninds.nih.gov.sqlite.zstd  10625
+www.ninr.nih.gov.sqlite.zstd   2137708
+www.nlm.nih.gov.sqlite.zstd    30627062
+```
+
+are the baseline numbers. There are 12GB of SQLite files from the run, but there are 1.8GB of files when they are compressed with `zstd`. This matters, because we can create read-only databases with zstd.
+
+In deployment, this is the difference between being able to fit all of NIH on a single droplet, or having to use two. The compression seems to range from a factor of 3x to 10x with zstd. In this case, we're looking at being able to fit 3x the content on a single droplet.
+
+Ultimately, we're going to need a `balance` component (or `distribute`) that can take a query, and ask multiple servers for results, and then return the agglomeration. The challenge will be that the distributor will want to know that NIH is made up of ~20 domains, and those are all on one or more droplets. However, when we pass an NIH query to a droplet, it needs to know that there might be 20 databases that need to be queried in order to return a result.
+
+Without compression, we're around 2-10ms per query. With compression, we'll be in the 20-50ms/query. If we have to query 20 databases... well, we can use gofuncs or similar, but in a straight line, we'd be looking at 1000ms to resolve the query. So, distributing queries over large agency domains will mean that we're taking around 2s to resolve the query. There may be things we can do in order to provide incremental results, or speed things up (e.g. parallelism). That's both... *ok* but also not ideal.
+
+However, it is a small/light system, and it scales. As can be seen, it looks like all of NIH fits on a single server.
+
+There's more I want to explore here about performance. This is just the first glance, and some initial thoughts.
+
+### all the content in one database
+
+The NIH content is 12GB uncompressed, and 1.8GB compressed. That suggests (?) that I should be able to do the following:
+
+1. Create a new (agglomerated) nih.gov database
+2. For each subdomain, insert the contents into the agglomerated DB
+3. Compress that, and get a single file of ~1.8GB.
+
+This would make querying easier. I only have to do one query against a single file, and the question of ranking is solved. (That is, the ranking algorithms in FTS5 will work across all the content regardless of domain.) I do need to think about expanding our current table to include domains as well as paths, because the assumption is that a single file contains a single DB. And, it implies we may want to provide a ranking. That is, should the root of nih.gov rank above a subdomain? I don't know. 
+
+This is an experiment "to do."
+
+### performance
+
+I want to write some Python in a notebook to analyze the guestbook database. I'll first see if I can export that DB to SQLite for analysis. Or, CSV. `sling` will be useful here.
