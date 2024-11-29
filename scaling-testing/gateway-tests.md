@@ -396,56 +396,61 @@ Here is the Experiment 6/Run-01 plot:
 
 And Experiment 7/Run-02:
 
-![fetches_by_domain_run_02](https://github.com/user-attachments/assets/7db58c04-b266-4edd-8244-b32dd7150b5c)
+![fetches_by_domain_run_02](https://github.com/user-attachments/assets/cab11815-3634-46f6-a94c-9dc4853fbc6c)
 
-By inspection, Run-02 spread things out a more. That isn't a win.
-
-
-|    | host              |   seconds |   pages | ppm run 1| ppm run 2 | 
-|---:|:------------------|----------:|--------:|---------:|----------:|
-| 18 | ncats.nih.gov     |     12520 |     909 | 2.11715  |  4.35623  |
-| 11 | nida.nih.gov      |     10740 |    2973 | 4.52836  | 16.6089   |
-| 25 | www.cancer.gov    |     18393 |    9909 | 13.5129  | 32.3243   |
-| 23 | www.cc.nih.gov    |     11509 |    2030 | 2.72169  | 10.583    |
-| 12 | www.niehs.nih.gov |     16883 |    7507 | 12.9103  | 26.6789   |
-| 13 | www.nimhd.nih.gov |     15350 |    3841 | 4.5906   | 15.0137   |
-|  5 | www.nlm.nih.gov   |     18378 |   19108 | 25.883   | 62.3833   |
-
-So, that's interesting. In some cases, I have a higher PPM, but I also am not done yet. So, the visual may be misleading, because there are many more pages to fetch (meaning, the x-axis has not finished growing, and my "by inspection" is wrong). From some numbers... the PPM for subdomains is generally higher. 
+Smaller domains finished faster using the round-robin approach.
 
 host | ppm-1 | ppm-2 | multi
 -- | -- | -- | --
 ncats.nih.gov | 2.12 | 4.36 | 2.06
-nida.nih.gov | 4.53 | 16.61 | 3.67
-www.cancer.gov | 13.51 | 32.32 | 2.39
-www.cc.nih.gov | 2.72 | 10.58 | 3.89
+nida.nih.gov | 4.53 | 6.35 | 1.40
+www.cancer.gov | 13.51 | 26.38 | 1.95
+www.cc.nih.gov | 2.72 | 2.76 | 1.01
 www.cit.nih.gov | 1.38 | 1.38 | 1.00
 www.fic.nih.gov | 5.71 | 12.33 | 2.16
-www.genome.gov | 7.81 | 25.17 | 3.22
+www.genome.gov | 7.81 | 23.68 | 3.03
 www.nccih.nih.gov | 3.77 | 17.24 | 4.58
 www.nei.nih.gov | 4.27 | 19.45 | 4.56
-www.nhlbi.nih.gov | 6.46 | 23.74 | 3.67
-www.nia.nih.gov | 0.13 | 0.55 | 4.20
-www.niaaa.nih.gov | 3.48 | 11.66 | 3.35
-www.niaid.nih.gov | 0.34 | 0.87 | 2.54
-www.niams.nih.gov | 2.96 | 14.80 | 5.01
+www.nhlbi.nih.gov | 6.46 | 22.24 | 3.44
+www.nia.nih.gov | 0.13 | 0.29 | 2.18
+www.niaaa.nih.gov | 3.48 | 3.19 | 0.92
+www.niaid.nih.gov | 0.34 | 0.45 | 1.32
+www.niams.nih.gov | 2.96 | 5.88 | 1.99
 www.nibib.nih.gov | 3.66 | 11.56 | 3.16
 www.nichd.nih.gov | 8.86 | 26.74 | 3.02
-www.nidcr.nih.gov | 0.99 | 9.26 | 9.35
-www.niddk.nih.gov | 7.36 | 22.45 | 3.05
+www.nidcr.nih.gov | 0.99 | 2.50 | 2.53
+www.niddk.nih.gov | 7.36 | 7.86 | 1.07
 www.niehs.nih.gov | 12.91 | 26.68 | 2.07
 www.nigms.nih.gov | 3.75 | 13.63 | 3.63
-www.nimh.nih.gov | 4.36 | 24.21 | 5.55
+www.nimh.nih.gov | 4.36 | 5.20 | 1.19
 www.nimhd.nih.gov | 4.59 | 15.01 | 3.27
-www.ninds.nih.gov | 0.14 | 0.63 | 4.45
-www.ninr.nih.gov | 0.94 | 2.21 | 2.36
-www.nlm.nih.gov | 25.88 | 62.38 | 2.41
+www.ninds.nih.gov | 0.14 | 0.24 | 1.71
+www.ninr.nih.gov | 0.94 | 0.46 | 0.49
+www.nlm.nih.gov | 25.88 | 31.67 | 1.22
 
-This is incomplete data, but the pools-of-pools appears to be 2-5x faster in most cases. I'll revise this when the larger domains finish.
+It appears to be 2-5x faster in most cases. Some small domains did worse, but they would have updated incrementally along the way.
 
-What is also interesting is I saw a different number of completed URLs. Not by much... in many cases, +/- a handful. I'll wait until everything is done to see what the final result there is. I... on one hand, I would think crawling would be deterministic. On the other, the queueing is *not*, nor is most of the world. 
 
-Either way, it is clear that breaking apart the queues has an effect. I either want to:
+It is clear that breaking apart the queues has an effect. I either want to:
 
 1. Have a round-robin queueing system, and a knob to control how many workers are on each queue, or 
 2. One queue per domain, which should let me hit 30PPM. However, that may be RAM instensive. (I don't know... it depends on how workers are spun up/let go in River...)
+
+
+## another approach
+
+Another approach is to have "backoff queues."
+
+The incoming queue processes as fast as possible. Domains that are ready are fetched.
+
+If a domain isn't ready, it goes to the next queue. It processes one URL every 100ms. So, it is a slower queue.
+
+If the domain is ready, it is fetched. Otherwise, it goes to the next queue, which is a 200ms queue.
+
+Then 400. 800. 1600.
+
+At that point, we are fetching one URL every 1.6s from that queue. It should have a high hit rate. This will also be a long queue, but it should be the case that shorter/smaller domains end up with fewer pages on this queue?
+
+This might have odd/unintended consequences. A domain with lots of URLs will end up clogging that queue, and if anyone else makes that queue, they'll take forever to get that page processed. (But, they should end up with very few pages on the queue.) 
+
+A per-domain queueing system would get more pages through, but would still want a backoff. Why? Because we can only hit a given domain so fast, and there's no reason to thrash the queue. Per-domain queues could all check once every 1.5-2s, by definition. But, if we have thousands of domains, it implies thousands of queues. (But... I might only need 2-3 workers/queue, because the parallelism comes from the number of queues, not the number of workers.)
