@@ -400,44 +400,62 @@ And Experiment 7/Run-02:
 
 Smaller domains finished faster using the round-robin approach.
 
-host | ppm-1 | ppm-2 | multi
--- | -- | -- | --
-ncats.nih.gov | 2.12 | 4.36 | 2.06
-nida.nih.gov | 4.53 | 6.35 | 1.40
-www.cancer.gov | 13.51 | 26.38 | 1.95
-www.cc.nih.gov | 2.72 | 2.76 | 1.01
-www.cit.nih.gov | 1.38 | 1.38 | 1.00
-www.fic.nih.gov | 5.71 | 12.33 | 2.16
-www.genome.gov | 7.81 | 23.68 | 3.03
-www.nccih.nih.gov | 3.77 | 17.24 | 4.58
-www.nei.nih.gov | 4.27 | 19.45 | 4.56
-www.nhlbi.nih.gov | 6.46 | 22.24 | 3.44
-www.nia.nih.gov | 0.13 | 0.29 | 2.18
-www.niaaa.nih.gov | 3.48 | 3.19 | 0.92
-www.niaid.nih.gov | 0.34 | 0.45 | 1.32
-www.niams.nih.gov | 2.96 | 5.88 | 1.99
-www.nibib.nih.gov | 3.66 | 11.56 | 3.16
-www.nichd.nih.gov | 8.86 | 26.74 | 3.02
-www.nidcr.nih.gov | 0.99 | 2.50 | 2.53
-www.niddk.nih.gov | 7.36 | 7.86 | 1.07
-www.niehs.nih.gov | 12.91 | 26.68 | 2.07
-www.nigms.nih.gov | 3.75 | 13.63 | 3.63
-www.nimh.nih.gov | 4.36 | 5.20 | 1.19
-www.nimhd.nih.gov | 4.59 | 15.01 | 3.27
-www.ninds.nih.gov | 0.14 | 0.24 | 1.71
-www.ninr.nih.gov | 0.94 | 0.46 | 0.49
-www.nlm.nih.gov | 25.88 | 31.67 | 1.22
+And experiment 7/Run-03:
 
-It appears to be 2-5x faster in most cases. Some small domains did worse, but they would have updated incrementally along the way.
+This is a per-domain queueing approach, where each domain gets its own queue, and 5 workers. (The incoming queue gets 10 workers.)
+
+![fetches-by-domain-by-run-03](https://github.com/user-attachments/assets/8817ab64-5830-4731-b18d-9c2d357e8a9f)
+
+Note the x-axis; the largest domain is nowhere near done yet.
+
+The per-domain and round-robin have similar density for low-page-count domains. However, the round-robin involves a lot of queue thrashing. In this model, I have one client for `fetch`, and one client for all of the domains. The client managing the domains has a 500ms backoff, which means that it is hitting the queues *very infrequently* compared to the other approach. And, each domain has its own worker pool. So, the result is that each domain maintains a good PPM. Having per-domain queues is better in all but one case. 
+
+ppm-1 is the number of pages-per-minute with a naive queuing approach.
+
+ppm-2 is with round-robin queuing, where anything delayed is shuffled over to the next queue.
+
+ppm-3 is where every domain has its own queue for slow (1-page-per-2s) fetching.
+
+2 vs 1 is how many times faster the round-robin is than the naive approach.
+
+3 vs 1 is how many times faster the per-domain queuing approach is.
+
+While the two are similar... well, round-robin is more general, but thrashes the queue hard. per-domain is conceptually clear, and thrashes the queue less, while being more performant. I'm inclined to go that direction for production.
+
+host | ppm-1 | ppm-2 | ppm-3 | 2 vs 1 | 3 vs 1 | 3 better?
+-- | -- | -- | -- | -- | -- | --
+ncats.nih.gov | 2.12 | 4.36 | 5.65 | 2.06 | 2.67 | yes
+nida.nih.gov | 4.53 | 6.35 | 10.76 | 1.40 | 2.38 | yes
+www.cancer.gov | 13.51 | 26.38 | 27.89 | 1.95 | 2.06 | yes
+www.cc.nih.gov | 2.72 | 2.76 | 9.31 | 1.01 | 3.42 | yes
+www.cit.nih.gov | 1.38 | 1.38 | 1.68 | 1.00 | 1.22 | yes
+www.fic.nih.gov | 5.71 | 12.33 | 17.89 | 2.16 | 3.14 | yes
+www.genome.gov | 7.81 | 23.68 | 26.00 | 3.03 | 3.33 | yes
+www.nccih.nih.gov | 3.77 | 17.24 | 9.03 | 4.58 | 2.40 | no
+www.nei.nih.gov | 4.27 | 19.45 | 20.14 | 4.56 | 4.72 | yes
+www.nhlbi.nih.gov | 6.46 | 22.24 | 26.59 | 3.44 | 4.11 | yes
+www.nia.nih.gov | 0.13 | 0.29 | 0.47 | 2.18 | 3.59 | yes
+www.niaaa.nih.gov | 3.48 | 3.19 | 16.53 | 0.92 | 4.75 | yes
+www.niaid.nih.gov | 0.34 | 0.45 | 0.92 | 1.32 | 2.69 | yes
+www.niams.nih.gov | 2.96 | 5.88 | 13.46 | 1.99 | 4.55 | yes
+www.nibib.nih.gov | 3.66 | 11.56 | 17.52 | 3.16 | 4.78 | yes
+www.nichd.nih.gov | 8.86 | 26.74 | 27.28 | 3.02 | 3.08 | yes
+www.nidcr.nih.gov | 0.99 | 2.50 | 8.22 | 2.53 | 8.30 | yes
+www.niddk.nih.gov | 7.36 | 7.86 | 19.01 | 1.07 | 2.58 | yes
+www.niehs.nih.gov | 12.91 | 26.68 | 27.79 | 2.07 | 2.15 | yes
+www.nigms.nih.gov | 3.75 | 13.63 | 17.72 | 3.63 | 4.72 | yes
+www.nimh.nih.gov | 4.36 | 5.20 | 13.86 | 1.19 | 3.18 | yes
+www.nimhd.nih.gov | 4.59 | 15.01 | 18.96 | 3.27 | 4.13 | yes
+www.ninds.nih.gov | 0.14 | 0.24 | 0.42 | 1.71 | 2.97 | yes
+www.ninr.nih.gov | 0.94 | 0.46 | 1.82 | 0.49 | 1.94 | yes
+www.nlm.nih.gov | 25.88 | 31.67 | 53.08 | 1.22 | 2.05 | yes
 
 
-It is clear that breaking apart the queues has an effect. I either want to:
-
-1. Have a round-robin queueing system, and a knob to control how many workers are on each queue, or 
-2. One queue per domain, which should let me hit 30PPM. However, that may be RAM instensive. (I don't know... it depends on how workers are spun up/let go in River...)
 
 
 ## another approach
+
+*This is an idea if other approaches do not seem to be efficient...*
 
 Another approach is to have "backoff queues."
 
